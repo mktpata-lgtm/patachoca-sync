@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 5
     env:
       # Cuando el dominio ya esté en producción, cambiar por https://www.patachoca.com.py
-      SITE_URL: https://patachoca-web.vercel.app
+      SITE_URL: https://www.patachoca.com.py
       MAX_MIN_SIN_SINCRONIZAR: "180"
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       # Clave pública (la misma que ya usa la tienda en el navegador)
