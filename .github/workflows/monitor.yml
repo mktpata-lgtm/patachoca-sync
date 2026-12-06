@@ -8,7 +8,7 @@ concurrency: { group: monitor, cancel-in-progress: true }
 jobs:
   vigilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     env:
       # Cuando el dominio ya esté en producción, cambiar por https://www.patachoca.com.py
       SITE_URL: https://www.patachoca.com.py
@@ -19,7 +19,8 @@ jobs:
     steps:
       - name: La tienda abre
         run: |
-          code=$(curl -s -o home.html -w "%{http_code}" -m 30 --retry 2 --retry-delay 5 "$SITE_URL/")
+          # Reintenta también los fallos de DNS o de conexión (curl exit 6/7/28): un tropiezo suelto no debe dar alarma
+          code=$(curl -s -o home.html -w "%{http_code}" --connect-timeout 20 -m 40 --retry 4 --retry-delay 20 --retry-all-errors "$SITE_URL/") || true
           echo "Respuesta de la tienda: $code"
           if [ "$code" != "200" ]; then echo "::error::La tienda respondió $code (debería ser 200)"; exit 1; fi
           if ! grep -q "Patachoca" home.html; then echo "::error::La tienda abre pero no muestra el contenido esperado"; exit 1; fi
